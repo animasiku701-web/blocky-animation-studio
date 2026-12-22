@@ -1,96 +1,12 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blocky Animation Studio 2.2</title>
-<style>
-:root{--bg:#101827;--panel:#172338;--line:#2b3c58;--text:#f3f6ff;--muted:#a9b8d0;--accent:#65d6a6}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101827,#1b2b45);color:var(--text);font:15px system-ui,Arial,sans-serif}
-header{padding:18px 16px;text-align:center;background:#101827;border-bottom:1px solid var(--line)}
-h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
-main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:14px}
-.panel{background:#172338;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 25px #0003}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
-input,select,button{width:100%;border-radius:10px;border:1px solid var(--line);padding:11px;background:#0f1a2b;color:var(--text);font:inherit}
-button{background:#236c58;border:0;font-weight:700;cursor:pointer}button.secondary{background:#30415e}button:active{transform:scale(.99)}
-.stage{height:360px;position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(#7dd3fc 0 58%,#91c66c 58% 100%);perspective:800px}
-.sun{position:absolute;width:65px;height:65px;border-radius:50%;background:#ffe58a;right:9%;top:9%;box-shadow:0 0 35px #fff6}
-.cloud{position:absolute;background:#fff9;border-radius:50px;width:105px;height:28px;top:18%;left:12%}.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%;}.cloud:before{width:42px;height:42px;left:16px;top:-20px}.cloud:after{width:35px;height:35px;right:15px;top:-13px}
-.ground{position:absolute;bottom:0;height:42%;width:100%;background:repeating-linear-gradient(90deg,#78b85c 0 55px,#83c667 55px 110px);border-top:5px solid #b3e28a}
-.path{position:absolute;bottom:0;left:0;width:100%;height:22%;background:#c8a46d;clip-path:polygon(36% 0,64% 0,78% 100%,22% 100%);opacity:.9}
-.avatar{--shirt:#e34b4b;--pants:#344d91;position:absolute;bottom:17%;left:35%;width:92px;height:178px;transform-style:preserve-3d;animation:bob 1.4s ease-in-out infinite;filter:drop-shadow(5px 8px 3px #28412a66)}
-.avatar.second{left:62%;--shirt:#f3b83f;--pants:#365c9b;animation-delay:.25s;transform:scale(.88)}
-.head{position:absolute;left:18px;top:0;width:58px;height:58px;background:#f1c49b;border:3px solid #493a32;border-radius:5px;box-shadow:inset -8px -5px #dba77e}
-.hair{position:absolute;left:16px;top:-5px;width:62px;height:18px;background:#38251c;border-radius:5px 5px 0 0;border:2px solid #251a16}
-.eye{position:absolute;top:24px;width:6px;height:8px;background:#222;border-radius:2px}.eye.l{left:15px}.eye.r{right:15px}.smile{position:absolute;left:24px;top:39px;width:12px;height:5px;border-bottom:2px solid #743e32;border-radius:50%}
-.torso{position:absolute;left:12px;top:62px;width:70px;height:62px;background:var(--shirt);border:3px solid #29364b;border-radius:4px;box-shadow:inset -9px -5px #0002}
-.arm{position:absolute;top:65px;width:19px;height:61px;background:#f1c49b;border:3px solid #493a32;border-radius:4px;transform-origin:top center}
-.arm.l{left:-7px;animation:armL .7s ease-in-out infinite alternate}.arm.r{right:-7px;animation:armR .7s ease-in-out infinite alternate}
-.leg{position:absolute;top:122px;width:27px;height:48px;background:var(--pants);border:3px solid #29364b;border-radius:3px;transform-origin:top center}
-.leg.l{left:18px;animation:legL .7s ease-in-out infinite alternate}.leg.r{right:18px;animation:legR .7s ease-in-out infinite alternate}
-.shoe{position:absolute;bottom:-2px;left:-4px;width:32px;height:13px;background:#252d3a;border-radius:3px}
-.avatar.paused,.avatar.paused *{animation-play-state:paused!important}
-@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
-@keyframes armL{from{rotate:22deg}to{rotate:-25deg}}@keyframes armR{from{rotate:-25deg}to{rotate:22deg}}
-@keyframes legL{from{rotate:-18deg}to{rotate:18deg}}@keyframes legR{from{rotate:18deg}to{rotate:-18deg}}
-.caption{position:absolute;bottom:8px;left:8px;right:8px;text-align:center;color:#fff;font-weight:800;font-size:17px;text-shadow:0 2px 4px #000;background:#172338a8;padding:8px;border-radius:9px}
-.status{font-size:13px;color:var(--muted);margin-top:8px}.rowbtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-@media(max-width:560px){.controls{grid-template-columns:1fr}.stage{height:320px}.avatar{left:27%;transform:scale(.82);transform-origin:bottom center}.avatar.second{left:60%}}
-</style>
-</head>
-<body>
-<header><h1>🧱 Blocky Animation Studio 2.2</h1><p>Studio animasi avatar kotak — ringan, tanpa mesin 3D eksternal</p></header>
-<main>
-<section class="panel">
- <div class="controls">
-  <div><label for="theme">Tema cerita</label><input id="theme" value="Petualangan di taman ajaib" placeholder="Tulis tema cerita"></div>
-  <div><label for="duration">Durasi target</label><select id="duration"><option value="60">1 menit</option><option value="90">1 menit 30 detik</option><option value="120" selected>2 menit</option><option value="180">3 menit</option></select></div>
-  <div><label for="count">Jumlah karakter</label><select id="count"><option>2</option><option>3</option><option>4</option></select></div>
-  <div><label for="moral">Pesan cerita</label><input id="moral" value="Saling membantu"></div>
- </div>
- <div class="rowbtn"><button id="generate">Buat cerita & karakter</button><button id="play" class="secondary">Jeda</button><button id="download" class="secondary">Unduh JSON</button></div>
- <div class="status" id="status">Siap. Tekan “Buat cerita & karakter” untuk membuat avatar baru.</div>
-</section>
-<section class="panel">
- <h3 style="margin:0 0 10px">Pratinjau animasi</h3>
- <div class="stage" id="stage">
-  <div class="sun"></div><div class="cloud"></div><div class="ground"></div><div class="path"></div>
-  <div class="avatar" id="avatar1"><div class="hair"></div><div class="head"><i class="eye l"></i><i class="eye r"></i><i class="smile"></i></div><div class="torso"></div><div class="arm l"></div><div class="arm r"></div><div class="leg l"><i class="shoe"></i></div><div class="leg r"><i class="shoe"></i></div></div>
-  <div class="avatar second" id="avatar2"><div class="hair"></div><div class="head"><i class="eye l"></i><i class="eye r"></i><i class="smile"></i></div><div class="torso"></div><div class="arm l"></div><div class="arm r"></div><div class="leg l"><i class="shoe"></i></div><div class="leg r"><i class="shoe"></i></div></div>
-  <div class="caption" id="caption">Ayo mulai petualangan!</div>
- </div>
-</section>
-<section class="panel"><h3 style="margin:0 0 8px">Cerita singkat</h3><div id="story">Dua sahabat bersiap menjelajahi taman ajaib.</div></section>
-</main>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blocky Animation Studio 3.0</title><style>
+*{box-sizing:border-box}body{margin:0;background:#111d30;color:#f5f7ff;font:15px system-ui}header{text-align:center;padding:17px;background:#0c1524}main{max-width:900px;margin:auto;padding:12px;display:grid;gap:12px}.panel{background:#1b2a41;border:1px solid #354965;border-radius:14px;padding:13px}h2{font-size:17px;margin:0 0 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}label{font-size:12px;color:#bdcbe0;display:block}input,select,button{width:100%;padding:10px;border:0;border-radius:9px;background:#0c192b;color:white;margin-top:4px}button{background:#23815f;font-weight:bold}.alt{background:#354c6b}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stage{height:350px;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(#7dcaf0 0 58%,#81c66c 58%)}.stage.forest{background:linear-gradient(#a0d9ef 0 50%,#387c4d 50%)}.stage.city{background:linear-gradient(#b6d9ed 0 58%,#777f90 58%)}.stage.night{background:linear-gradient(#172b58 0 58%,#344b42 58%)}.sun{position:absolute;right:10%;top:9%;width:55px;height:55px;border-radius:50%;background:#ffe88b}.ground{position:absolute;bottom:0;height:32%;width:100%;background:repeating-linear-gradient(90deg,#70b65b 0 50px,#83c66b 50px 100px)}.avatar{--skin:#edc19a;--shirt:#e65a50;--pants:#3c5794;--hair:#39271e;position:absolute;bottom:16%;width:82px;height:170px;animation:bob 1s infinite ease-in-out;filter:drop-shadow(4px 5px 3px #3338)}.head{position:absolute;top:0;left:14px;width:55px;height:55px;background:var(--skin);border:3px solid #493a32;border-radius:5px}.hair{position:absolute;top:-5px;left:12px;width:60px;height:18px;background:var(--hair);border:2px solid #241b18}.eye{position:absolute;top:23px;width:6px;height:8px;background:#222}.eye.l{left:12px}.eye.r{right:12px}.mouth{position:absolute;left:21px;top:39px;width:12px;border-bottom:2px solid #713d30}.body{position:absolute;top:58px;left:7px;width:68px;height:60px;background:var(--shirt);border:3px solid #29364b}.arm{position:absolute;top:62px;width:18px;height:58px;background:var(--skin);border:3px solid #493a32;transform-origin:top;animation:arm .55s infinite alternate}.arm.l{left:-8px}.arm.r{right:-8px;animation-direction:alternate-reverse}.leg{position:absolute;top:116px;width:26px;height:48px;background:var(--pants);border:3px solid #29364b;transform-origin:top;animation:leg .55s infinite alternate}.leg.l{left:13px}.leg.r{right:13px;animation-direction:alternate-reverse}.shoe{position:absolute;bottom:-2px;left:-4px;width:30px;height:12px;background:#222b39}.avatar.jump{animation:jump .6s infinite}.avatar.dance .arm{animation:arm .2s infinite alternate}.avatar.wave .arm.r{animation:wave .3s infinite alternate}.still,.still *{animation-play-state:paused!important}.caption{position:absolute;bottom:8px;left:8px;right:8px;background:#12243dcc;text-align:center;padding:8px;border-radius:8px;font-weight:bold}.timeline{display:flex;gap:7px;overflow:auto;margin:9px 0}.chip{padding:8px;min-width:115px;background:#102039;border:1px solid #405574;border-radius:8px;font-size:12px}.chip.active{border:2px solid #63d6a6}@keyframes bob{50%{translate:0 -5px}}@keyframes arm{to{rotate:35deg}}@keyframes leg{to{rotate:20deg}}@keyframes jump{50%{translate:0 -35px}}@keyframes wave{to{rotate:-125deg}}@media(max-width:560px){.grid{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr}.stage{height:320px}}
+</style></head><body><header><h1>🎬 Blocky Animation Studio 3.0</h1><small>Avatar blocky • Gerakan • Adegan otomatis • Android friendly</small></header><main>
+<section class="panel"><h2>1. Pengaturan cerita</h2><div class="grid"><div><label>Tema cerita</label><input id="theme" value="Misi menyelamatkan taman ajaib"></div><div><label>Durasi</label><select id="duration"><option>60</option><option>90</option><option selected>120</option><option>180</option></select></div><div><label>Jumlah karakter</label><select id="count"><option>2</option><option selected>3</option><option>4</option></select></div><div><label>Lokasi</label><select id="place"><option value="garden">Taman ajaib</option><option value="forest">Hutan</option><option value="city">Kota blocky</option><option value="night">Malam</option></select></div><div><label>Gerakan</label><select id="motion"><option value="walk">Berjalan</option><option value="jump">Melompat</option><option value="dance">Menari</option><option value="wave">Menyapa</option></select></div><div><label>Pesan cerita</label><input id="moral" value="Saling membantu dan berani mencoba"></div></div><div class="actions"><button id="make">Buat cerita & karakter</button><button class="alt" id="pause">Jeda animasi</button><button class="alt" id="next">Adegan berikutnya</button></div><p id="status">Siap.</p></section>
+<section class="panel"><h2>2. Pratinjau animasi</h2><div class="stage" id="stage"><div class="sun"></div><div class="ground"></div><div id="actors"></div><div class="caption" id="caption">Petualangan dimulai!</div></div><div class="timeline" id="timeline"></div><button class="alt" id="auto">▶ Putar cerita otomatis</button></section>
+<section class="panel"><h2>3. Naskah cerita</h2><div id="story">Buat cerita untuk melihat naskah.</div><br><button class="alt" id="json">Unduh paket cerita JSON</button><p><small>Catatan: ini pratinjau avatar 2D bergaya blocky, belum menghasilkan suara atau video final.</small></p></section></main>
 <script>
-(function(){
-const $=id=>document.getElementById(id);
-let running=true, storyData={};
-const names=["Bimo","Lala","Raka","Nina","Tito","Mimi","Doni","Kiki"];
-const colors=["#e65b52","#4c9fe8","#e9b83e","#8b65d6","#45b98b","#ed82b1"];
-const hair=["#39271e","#202b3c","#6a3e22","#d5a33b"];
-const lines=["menemukan peta rahasia","membantu teman yang tersesat","membangun jembatan kecil","menolong hewan di taman","menemukan jalan pulang bersama"];
-function random(a){return a[Math.floor(Math.random()*a.length)]}
-function makeAvatar(el){
- el.style.setProperty("--shirt",random(colors));el.style.setProperty("--pants",random(["#344d91","#3c4858","#674b8e","#28705f"]));
- el.querySelector(".hair").style.background=random(hair);
-}
-function generate(){
- const theme=$("theme").value.trim()||"Petualangan seru";
- const count=Number($("count").value), duration=Number($("duration").value), moral=$("moral").value.trim()||"Saling membantu";
- makeAvatar($("avatar1"));makeAvatar($("avatar2"));
- const a=random(names),b=random(names.filter(n=>n!==a)),event=random(lines);
- const text=`${a} dan ${b} memulai ${theme.toLowerCase()}. Mereka ${event}. Setelah bekerja sama, mereka berhasil menyelesaikan tantangan. Pesan cerita: ${moral}.`;
- $("story").textContent=text;$("caption").textContent=`${a} & ${b}: ${event}!`;
- $("status").textContent=`Cerita dibuat • target ${duration} detik • ${count} karakter (pratinjau menampilkan 2 avatar).`;
- storyData={title:theme,duration_seconds:duration,character_count:count,moral,characters:[{name:a,shirt:$("avatar1").style.getPropertyValue("--shirt")},{name:b,shirt:$("avatar2").style.getPropertyValue("--shirt")}],story:text};
-}
-$("generate").addEventListener("click",generate);
-$("play").addEventListener("click",()=>{running=!running;document.querySelectorAll(".avatar").forEach(el=>el.classList.toggle("paused",!running));$("play").textContent=running?"Jeda":"Putar";$("status").textContent=running?"Animasi berjalan.":"Animasi dijeda.";});
-$("download").addEventListener("click",()=>{if(!storyData.title)generate();const blob=new Blob([JSON.stringify(storyData,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="cerita-blocky-2.2.json";a.click();URL.revokeObjectURL(url);});
-generate();
-})();
-</script>
-</body></html>
+(()=>{const $=x=>document.getElementById(x);let d=null,i=0,t=null,run=true;const names=['Bimo','Lala','Raka','Nina','Tito','Mimi','Doni','Kiki','Ayu','Farel'],shirts=['#e65353','#4c9fe8','#e9b83e','#8b65d6','#45b98b','#ed82b1'],pants=['#344d91','#3c4858','#674b8e','#28705f'],hairs=['#39271e','#202b3c','#6a3e22','#d5a33b'];const scenes=[['Awal petualangan','Para sahabat berkumpul dan menemukan petunjuk.'],['Tantangan muncul','Mereka menemukan masalah yang harus diselesaikan.'],['Bekerja sama','Setiap teman membantu dengan kemampuannya.'],['Akhir bahagia','Misi selesai dan semua belajar saling membantu.']];const pick=a=>a[Math.floor(Math.random()*a.length)];
+function make(){let count=+$('count').value;d={title:$('theme').value,duration_seconds:+$('duration').value,location:$('place').value,motion:$('motion').value,moral:$('moral').value,characters:[],scenes:[]};$('actors').innerHTML='';let used=[];for(let n=0;n<count;n++){let name=pick(names.filter(x=>!used.includes(x)));used.push(name);let a=document.createElement('div');a.className='avatar '+$('motion').value;a.style.left=([8,31,56,78][n])+'%';let skin=pick(['#edc19a','#c98e68','#f4d1aa','#a96d4e']),shirt=pick(shirts),pant=pick(pants),hair=pick(hairs);a.style.setProperty('--skin',skin);a.style.setProperty('--shirt',shirt);a.style.setProperty('--pants',pant);a.style.setProperty('--hair',hair);a.innerHTML='<div class="hair"></div><div class="head"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></div><div class="body"></div><div class="arm l"></div><div class="arm r"></div><div class="leg l"><i class="shoe"></i></div><div class="leg r"><i class="shoe"></i></div>';$('actors').append(a);d.characters.push({name,skin,shirt,pants:pant,hair})}d.scenes=scenes.map((s,k)=>({number:k+1,title:s[0],description:s[1],estimated_seconds:Math.round(d.duration_seconds/4)}));i=0;render();$('story').innerHTML='<b>'+d.title+'</b><ol>'+scenes.map(s=>'<li><b>'+s[0]+':</b> '+s[1]+'</li>').join('')+'</ol><b>Tokoh:</b> '+used.join(', ')+'<br><b>Pesan moral:</b> '+d.moral;$('timeline').innerHTML=scenes.map((s,k)=>'<div class="chip '+(!k?'active':'')+'" data-i="'+k+'">'+(k+1)+'. '+s[0]+'</div>').join('');document.querySelectorAll('.chip').forEach(x=>x.onclick=()=>{i=+x.dataset.i;render()});$('status').textContent='Karakter baru dan 4 adegan berhasil dibuat.'}
+function render(){$('stage').className='stage '+$('place').value;$('caption').textContent=scenes[i][0]+': '+scenes[i][1];document.querySelectorAll('.chip').forEach((x,k)=>x.classList.toggle('active',k===i));}
+$('make').onclick=make;$('next').onclick=()=>{if(!d)make();i=(i+1)%4;render()};$('pause').onclick=()=>{run=!run;document.querySelectorAll('.avatar').forEach(a=>a.classList.toggle('still',!run));$('pause').textContent=run?'Jeda animasi':'Putar animasi'};$('auto').onclick=()=>{if(t){clearInterval(t);t=null;$('auto').textContent='▶ Putar cerita otomatis'}else{if(!d)make();$('auto').textContent='■ Hentikan otomatis';t=setInterval(()=>{i=(i+1)%4;render()},3500)}};$('json').onclick=()=>{if(!d)make();let b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='blocky-studio-3.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};make()})();
+</script></body></html>
