@@ -1,169 +1,96 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blocky Animation Studio 2.1 — Block Avatar Edition</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blocky Animation Studio 2.2</title>
 <style>
-:root{--bg:#0b1424;--panel:#192a43;--panel2:#203650;--blue:#5da7ff;--text:#f4f7fb;--muted:#b8c7d9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Arial}
-header{padding:16px 18px;background:#15243b;border-bottom:1px solid #2b405b}
-h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:var(--muted)}
-main{max-width:1100px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(280px,390px) 1fr;gap:14px}
-.panel{background:var(--panel);border:1px solid #2b405b;border-radius:16px;padding:14px;margin-bottom:14px}
-h2{font-size:17px;margin:0 0 12px}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
-input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #405773;background:#0d1929;color:white;font:inherit}
-textarea{min-height:75px;resize:vertical}
-button{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:#07172a;font-weight:750;font-size:14px;margin:5px 5px 0 0}
-button.secondary{background:#314b68;color:#fff}button:disabled{opacity:.4}
-#stage{width:100%;aspect-ratio:9/16;max-height:75vh;display:block;border-radius:12px;background:#a8dca0;object-fit:contain}
-.row{display:flex;flex-wrap:wrap;gap:5px}.muted{color:var(--muted);font-size:13px}.status{padding:9px;background:#102035;border-radius:9px;margin-top:9px;color:#c9d9eb}
-#storyText{white-space:pre-wrap;line-height:1.5;font-size:13px;max-height:230px;overflow:auto}
-.charlist{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#263e5a;padding:7px 9px;border-radius:8px;font-size:12px}
-@media(max-width:760px){main{display:block}#stage{max-height:none;width:min(100%,420px);margin:auto}}
+:root{--bg:#101827;--panel:#172338;--line:#2b3c58;--text:#f3f6ff;--muted:#a9b8d0;--accent:#65d6a6}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101827,#1b2b45);color:var(--text);font:15px system-ui,Arial,sans-serif}
+header{padding:18px 16px;text-align:center;background:#101827;border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:14px}
+.panel{background:#172338;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 25px #0003}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
+input,select,button{width:100%;border-radius:10px;border:1px solid var(--line);padding:11px;background:#0f1a2b;color:var(--text);font:inherit}
+button{background:#236c58;border:0;font-weight:700;cursor:pointer}button.secondary{background:#30415e}button:active{transform:scale(.99)}
+.stage{height:360px;position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(#7dd3fc 0 58%,#91c66c 58% 100%);perspective:800px}
+.sun{position:absolute;width:65px;height:65px;border-radius:50%;background:#ffe58a;right:9%;top:9%;box-shadow:0 0 35px #fff6}
+.cloud{position:absolute;background:#fff9;border-radius:50px;width:105px;height:28px;top:18%;left:12%}.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%;}.cloud:before{width:42px;height:42px;left:16px;top:-20px}.cloud:after{width:35px;height:35px;right:15px;top:-13px}
+.ground{position:absolute;bottom:0;height:42%;width:100%;background:repeating-linear-gradient(90deg,#78b85c 0 55px,#83c667 55px 110px);border-top:5px solid #b3e28a}
+.path{position:absolute;bottom:0;left:0;width:100%;height:22%;background:#c8a46d;clip-path:polygon(36% 0,64% 0,78% 100%,22% 100%);opacity:.9}
+.avatar{--shirt:#e34b4b;--pants:#344d91;position:absolute;bottom:17%;left:35%;width:92px;height:178px;transform-style:preserve-3d;animation:bob 1.4s ease-in-out infinite;filter:drop-shadow(5px 8px 3px #28412a66)}
+.avatar.second{left:62%;--shirt:#f3b83f;--pants:#365c9b;animation-delay:.25s;transform:scale(.88)}
+.head{position:absolute;left:18px;top:0;width:58px;height:58px;background:#f1c49b;border:3px solid #493a32;border-radius:5px;box-shadow:inset -8px -5px #dba77e}
+.hair{position:absolute;left:16px;top:-5px;width:62px;height:18px;background:#38251c;border-radius:5px 5px 0 0;border:2px solid #251a16}
+.eye{position:absolute;top:24px;width:6px;height:8px;background:#222;border-radius:2px}.eye.l{left:15px}.eye.r{right:15px}.smile{position:absolute;left:24px;top:39px;width:12px;height:5px;border-bottom:2px solid #743e32;border-radius:50%}
+.torso{position:absolute;left:12px;top:62px;width:70px;height:62px;background:var(--shirt);border:3px solid #29364b;border-radius:4px;box-shadow:inset -9px -5px #0002}
+.arm{position:absolute;top:65px;width:19px;height:61px;background:#f1c49b;border:3px solid #493a32;border-radius:4px;transform-origin:top center}
+.arm.l{left:-7px;animation:armL .7s ease-in-out infinite alternate}.arm.r{right:-7px;animation:armR .7s ease-in-out infinite alternate}
+.leg{position:absolute;top:122px;width:27px;height:48px;background:var(--pants);border:3px solid #29364b;border-radius:3px;transform-origin:top center}
+.leg.l{left:18px;animation:legL .7s ease-in-out infinite alternate}.leg.r{right:18px;animation:legR .7s ease-in-out infinite alternate}
+.shoe{position:absolute;bottom:-2px;left:-4px;width:32px;height:13px;background:#252d3a;border-radius:3px}
+.avatar.paused,.avatar.paused *{animation-play-state:paused!important}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes armL{from{rotate:22deg}to{rotate:-25deg}}@keyframes armR{from{rotate:-25deg}to{rotate:22deg}}
+@keyframes legL{from{rotate:-18deg}to{rotate:18deg}}@keyframes legR{from{rotate:18deg}to{rotate:-18deg}}
+.caption{position:absolute;bottom:8px;left:8px;right:8px;text-align:center;color:#fff;font-weight:800;font-size:17px;text-shadow:0 2px 4px #000;background:#172338a8;padding:8px;border-radius:9px}
+.status{font-size:13px;color:var(--muted);margin-top:8px}.rowbtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:560px){.controls{grid-template-columns:1fr}.stage{height:320px}.avatar{left:27%;transform:scale(.82);transform-origin:bottom center}.avatar.second{left:60%}}
 </style>
 </head>
 <body>
-<header><h1>Blocky Animation Studio 2.1 — Block Avatar Edition</h1><p>Avatar block 3D bergaya game sandbox • ramah Android • generator cerita • perekam WebM</p></header>
+<header><h1>🧱 Blocky Animation Studio 2.2</h1><p>Studio animasi avatar kotak — ringan, tanpa mesin 3D eksternal</p></header>
 <main>
-<section>
- <div class="panel">
-  <h2>1. Generator cerita</h2>
-  <label>Tema cerita</label><input id="topic" value="Petualangan di hutan ajaib" maxlength="100">
-  <label>Durasi target</label><select id="duration"><option value="60">1 menit</option><option value="90" selected>1 menit 30 detik</option><option value="120">2 menit</option><option value="180">3 menit</option></select>
-  <label>Jumlah karakter</label><select id="count"><option>2</option><option selected>3</option><option>4</option></select>
-  <label>Pesan cerita</label><input id="moral" value="Berani mencoba dan saling membantu" maxlength="100">
-  <div class="row"><button id="generate">Buat cerita & karakter</button><button class="secondary" id="downloadJson">Unduh scene JSON</button></div>
-  <div class="status" id="status">Siap membuat cerita baru.</div>
+<section class="panel">
+ <div class="controls">
+  <div><label for="theme">Tema cerita</label><input id="theme" value="Petualangan di taman ajaib" placeholder="Tulis tema cerita"></div>
+  <div><label for="duration">Durasi target</label><select id="duration"><option value="60">1 menit</option><option value="90">1 menit 30 detik</option><option value="120" selected>2 menit</option><option value="180">3 menit</option></select></div>
+  <div><label for="count">Jumlah karakter</label><select id="count"><option>2</option><option>3</option><option>4</option></select></div>
+  <div><label for="moral">Pesan cerita</label><input id="moral" value="Saling membantu"></div>
  </div>
- <div class="panel">
-  <h2>2. Karakter baru</h2><div class="charlist" id="characters"><span class="muted">Karakter akan muncul setelah cerita dibuat.</span></div>
-  <h2 style="margin-top:16px">3. Naskah cerita</h2><div id="storyText" class="muted">Belum ada cerita.</div>
- </div>
- <div class="panel">
-  <h2>4. Kontrol produksi</h2>
-  <div class="row"><button id="play">▶ Putar</button><button class="secondary" id="pause">Jeda</button><button class="secondary" id="next">Adegan berikutnya</button></div>
-  <div class="row"><button id="record">● Rekam WebM</button><button class="secondary" id="stop" disabled>Stop</button></div>
-  <div class="status" id="renderStatus">Belum ada render.</div>
-  <p class="muted">Tips: jangan pindah tab atau mengunci layar saat merekam. Untuk MP4, buka WebM di CapCut lalu ekspor sebagai MP4.</p>
- </div>
+ <div class="rowbtn"><button id="generate">Buat cerita & karakter</button><button id="play" class="secondary">Jeda</button><button id="download" class="secondary">Unduh JSON</button></div>
+ <div class="status" id="status">Siap. Tekan “Buat cerita & karakter” untuk membuat avatar baru.</div>
 </section>
 <section class="panel">
- <h2>Pratinjau animasi vertikal 9:16</h2>
- <canvas id="stage" width="540" height="960"></canvas>
- <div class="status" id="sceneLabel">Buat cerita untuk memulai.</div>
- <p class="muted">Versi 2.1 memakai avatar blocky beranggota gerak, wajah, rambut, pakaian, sepatu, dan aksesori sederhana. Belum memakai AI cloud, TTS, atau musik otomatis.</p>
+ <h3 style="margin:0 0 10px">Pratinjau animasi</h3>
+ <div class="stage" id="stage">
+  <div class="sun"></div><div class="cloud"></div><div class="ground"></div><div class="path"></div>
+  <div class="avatar" id="avatar1"><div class="hair"></div><div class="head"><i class="eye l"></i><i class="eye r"></i><i class="smile"></i></div><div class="torso"></div><div class="arm l"></div><div class="arm r"></div><div class="leg l"><i class="shoe"></i></div><div class="leg r"><i class="shoe"></i></div></div>
+  <div class="avatar second" id="avatar2"><div class="hair"></div><div class="head"><i class="eye l"></i><i class="eye r"></i><i class="smile"></i></div><div class="torso"></div><div class="arm l"></div><div class="arm r"></div><div class="leg l"><i class="shoe"></i></div><div class="leg r"><i class="shoe"></i></div></div>
+  <div class="caption" id="caption">Ayo mulai petualangan!</div>
+ </div>
 </section>
+<section class="panel"><h3 style="margin:0 0 8px">Cerita singkat</h3><div id="story">Dua sahabat bersiap menjelajahi taman ajaib.</div></section>
 </main>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const canvas=document.querySelector('#stage');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(540,960,false);renderer.setClearColor(0xa8dca0);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xa8dca0);
-const camera=new THREE.PerspectiveCamera(34,540/960,.1,100);camera.position.set(0,4.3,11);camera.lookAt(0,1.8,0);
-scene.add(new THREE.HemisphereLight(0xffffff,0x54734a,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-4,8,6);scene.add(sun);
-const ground=new THREE.Mesh(new THREE.BoxGeometry(14,.25,12),new THREE.MeshStandardMaterial({color:0x78c56c}));ground.position.y=-.15;scene.add(ground);
-const back=new THREE.Mesh(new THREE.PlaneGeometry(14,9),new THREE.MeshStandardMaterial({color:0xa8dca0}));back.position.set(0,4,-5);scene.add(back);
-const group=new THREE.Group();scene.add(group);
-let data=null,sceneIndex=0,playing=false,last=0,elapsed=0,recorder=null,chunks=[],raf=0;
-const colors=['#3B82F6','#16A34A','#F97316','#A855F7','#EC4899','#EAB308','#06B6D4'];
-const names=['Bimo','Nara','Kiko','Luna','Taro','Mimi','Raka','Pipi'];
-const topics=['hutan ajaib','pulau awan','desa pelangi','gunung cokelat','kebun bintang','laut kristal'];
-const verbs=['menemukan jejak cahaya','menolong teman yang tersesat','mencari benda ajaib','membangun jembatan kecil','mengembalikan bintang yang jatuh','menyelamatkan taman'];
-function rand(a){return a[Math.floor(Math.random()*a.length)]}
-function box(parent,w,h,d,color,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color}));m.position.set(x,y,z);parent.add(m);return m}
-function makeChar(c,x){
- const g=new THREE.Group();g.position.x=x;group.add(g);
- const shirt=c.color||'#3B82F6', skin=c.skin||'#D99A70';
- const pants=c.pants||'#26354d';
- // torso and neck
- box(g,.92,1.05,.5,shirt,0,1.55,0);
- box(g,.25,.18,.24,skin,0,2.15,0);
- // classic square head, hair cap and side locks
- box(g,.94,.88,.78,skin,0,2.68,0);
- box(g,1.00,.20,.82,c.hair||'#3b2a22',0,3.13,-.01);
- box(g,.22,.24,.78,c.hair||'#3b2a22',-.39,2.98,0);
- box(g,.22,.24,.78,c.hair||'#3b2a22',.39,2.98,0);
- // face eyes, pupils, eyebrows, smile
- box(g,.19,.19,.055,0xffffff,-.22,2.72,.405);box(g,.19,.19,.055,0xffffff,.22,2.72,.405);
- box(g,.075,.11,.035,0x172033,-.20,2.71,.44);box(g,.075,.11,.035,0x172033,.24,2.71,.44);
- box(g,.19,.045,.04,0x39251e,-.22,2.88,.43);box(g,.19,.045,.04,0x39251e,.22,2.88,.43);
- box(g,.25,.055,.05,0x7a302b,0,2.48,.42);
- // shoulder pivots make limbs swing naturally
- const pivotL=new THREE.Group();pivotL.position.set(-.59,1.98,0);g.add(pivotL);
- box(pivotL,.29,.92,.32,shirt,0,-.46,0);
- const pivotR=new THREE.Group();pivotR.position.set(.59,1.98,0);g.add(pivotR);
- box(pivotR,.29,.92,.32,shirt,0,-.46,0);
- const hipL=new THREE.Group();hipL.position.set(-.25,1.02,0);g.add(hipL);
- box(hipL,.34,.92,.38,pants,0,-.46,0);
- const hipR=new THREE.Group();hipR.position.set(.25,1.02,0);g.add(hipR);
- box(hipR,.34,.92,.38,pants,0,-.46,0);
- // shoes and optional backpack
- box(g,.38,.18,.52,0x202b3b,-.25,.10,.06);box(g,.38,.18,.52,0x202b3b,.25,.10,.06);
- box(g,.58,.68,.25,c.accent||'#f59e0b',0,1.58,-.38);
- // small badge
- box(g,.18,.18,.045,c.accent||'#f59e0b',.25,1.68,.27);
- return {g,armL:pivotL,armR:pivotR,legL:hipL,legR:hipR};
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let running=true, storyData={};
+const names=["Bimo","Lala","Raka","Nina","Tito","Mimi","Doni","Kiki"];
+const colors=["#e65b52","#4c9fe8","#e9b83e","#8b65d6","#45b98b","#ed82b1"];
+const hair=["#39271e","#202b3c","#6a3e22","#d5a33b"];
+const lines=["menemukan peta rahasia","membantu teman yang tersesat","membangun jembatan kecil","menolong hewan di taman","menemukan jalan pulang bersama"];
+function random(a){return a[Math.floor(Math.random()*a.length)]}
+function makeAvatar(el){
+ el.style.setProperty("--shirt",random(colors));el.style.setProperty("--pants",random(["#344d91","#3c4858","#674b8e","#28705f"]));
+ el.querySelector(".hair").style.background=random(hair);
 }
-let rigs=[];
-function buildWorld(){
- group.clear();rigs=[];
- if(!data)return;
- const n=data.characters.length;
- data.characters.forEach((c,i)=>rigs.push(makeChar(c,(i-(n-1)/2)*1.55)));
+function generate(){
+ const theme=$("theme").value.trim()||"Petualangan seru";
+ const count=Number($("count").value), duration=Number($("duration").value), moral=$("moral").value.trim()||"Saling membantu";
+ makeAvatar($("avatar1"));makeAvatar($("avatar2"));
+ const a=random(names),b=random(names.filter(n=>n!==a)),event=random(lines);
+ const text=`${a} dan ${b} memulai ${theme.toLowerCase()}. Mereka ${event}. Setelah bekerja sama, mereka berhasil menyelesaikan tantangan. Pesan cerita: ${moral}.`;
+ $("story").textContent=text;$("caption").textContent=`${a} & ${b}: ${event}!`;
+ $("status").textContent=`Cerita dibuat • target ${duration} detik • ${count} karakter (pratinjau menampilkan 2 avatar).`;
+ storyData={title:theme,duration_seconds:duration,character_count:count,moral,characters:[{name:a,shirt:$("avatar1").style.getPropertyValue("--shirt")},{name:b,shirt:$("avatar2").style.getPropertyValue("--shirt")}],story:text};
 }
-function makeStory(){
- const duration=+document.querySelector('#duration').value,count=+document.querySelector('#count').value;
- const topic=document.querySelector('#topic').value.trim()||rand(topics),moral=document.querySelector('#moral').value.trim()||'Saling membantu';
- const chars=Array.from({length:count},(_,i)=>({id:'tokoh_'+(i+1),name:rand(names),color:rand(colors),accent:rand(['#F59E0B','#E879F9','#22D3EE','#FACC15']),pants:rand(['#26354d','#334155','#4b5563','#1e293b']),hair:rand(['#3b2a22','#1f2937','#7c3f18','#d6a62c']),skin:rand(['#D99A70','#F1C27D','#A96F50','#E8B58C']),personality:rand(['ceria','pemberani','penasaran','bijaksana','lucu'])}));
- const countScenes=Math.max(5,Math.round(duration/15)),per=duration/countScenes;
- const beats=['Perkenalan','Masalah muncul','Mencari petunjuk','Bekerja sama','Tantangan terakhir','Penyelesaian','Pesan cerita'];
- const action=['wave','look_left','walk','run','jump','celebrate','talk'];
- const scenes=Array.from({length:countScenes},(_,i)=>({id:i+1,duration:per,setting:topic,action:action[i%action.length],caption:i===countScenes-1?moral:rand(['Ayo kita cari tahu!','Jangan menyerah!','Kita harus bekerja sama!','Wah, lihat itu!','Kita pasti bisa!']),title:beats[i%beats.length]}));
- const story=`Judul: ${topic}\n\n${chars.map(c=>c.name+' adalah tokoh yang '+c.personality+'.').join('\n')}\n\nSuatu hari, mereka memulai petualangan di ${topic}. Mereka harus ${rand(verbs)}. Awalnya perjalanan terasa sulit, tetapi setiap tokoh menggunakan kelebihannya untuk membantu teman-temannya. Setelah melewati beberapa tantangan, mereka berhasil menyelesaikan masalah bersama.\n\nPesan cerita: ${moral}.`;
- data={title:topic,aspectRatio:'9:16',fps:24,duration,characters:chars,scenes};
- sceneIndex=0;elapsed=0;buildWorld();
- document.querySelector('#characters').innerHTML=chars.map(c=>`<span class="chip">${c.name} • ${c.personality}</span>`).join('');
- document.querySelector('#storyText').textContent=story;
- document.querySelector('#status').textContent=`Cerita dibuat: ${countScenes} adegan • ${duration} detik • ${count} karakter baru.`;
- updateScene();
-}
-function updateScene(){if(!data)return;const s=data.scenes[sceneIndex];document.querySelector('#sceneLabel').textContent=`Adegan ${sceneIndex+1}/${data.scenes.length} • ${s.title} • ${s.caption}`;}
-function drawOverlay(){
- const ctx=renderer.getContext();ctx.save();
- ctx.fillStyle='rgba(13,34,28,.82)';ctx.fillRect(28,35,484,58);
- ctx.fillStyle='#fff';ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText(data?data.title:'Blocky Animation Studio',270,72);
- ctx.fillStyle='rgba(13,34,28,.86)';ctx.fillRect(28,850,484,72);
- ctx.fillStyle='#fff';ctx.font='bold 23px system-ui';ctx.fillText(data?data.scenes[sceneIndex].caption:'Buat cerita untuk memulai.',270,894);
- ctx.restore();
-}
-function render(t=0){
- raf=requestAnimationFrame(render);
- if(playing&&data){
-  if(!last)last=t;let dt=Math.min((t-last)/1000,.05);last=t;elapsed+=dt;
-  const s=data.scenes[sceneIndex];const duration=s.duration;
-  const phase=(elapsed%duration)/duration;
-  rigs.forEach((r,i)=>{const swing=Math.sin(t/240+i)*.65;r.armL.rotation.z=swing;r.armR.rotation.z=-swing;r.legL.rotation.x=Math.sin(t/240+i)*.42;r.legR.rotation.x=-Math.sin(t/240+i)*.42;r.g.position.y=Math.abs(Math.sin(t/300+i))*.12;if(s.action==='jump')r.g.position.y=Math.abs(Math.sin(t/160))*.7;});
-  if(elapsed>=duration){elapsed=0;sceneIndex=(sceneIndex+1)%data.scenes.length;updateScene();}
- }
- renderer.render(scene,camera);drawOverlay();
-}
-render();
-document.querySelector('#generate').onclick=makeStory;
-document.querySelector('#play').onclick=()=>{if(!data)makeStory();playing=true;last=0;};
-document.querySelector('#pause').onclick=()=>{playing=false;};
-document.querySelector('#next').onclick=()=>{if(data){sceneIndex=(sceneIndex+1)%data.scenes.length;elapsed=0;updateScene();}};
-document.querySelector('#downloadJson').onclick=()=>{if(!data)makeStory();const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='blocky-scene.json';a.click();URL.revokeObjectURL(a.href);};
-document.querySelector('#record').onclick=()=>{
- if(!data)makeStory();playing=true;const stream=canvas.captureStream(24);chunks=[];
- const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
- if(!mime){document.querySelector('#renderStatus').textContent='Browser ini tidak mendukung rekaman WebM.';return;}
- recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='blocky-animation.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);document.querySelector('#renderStatus').textContent='Rekaman selesai. File WebM diunduh.';};
- recorder.start();document.querySelector('#stop').disabled=false;document.querySelector('#record').disabled=true;document.querySelector('#renderStatus').textContent='Sedang merekam animasi dan caption...';
-};
-document.querySelector('#stop').onclick=()=>{playing=false;if(recorder&&recorder.state!=='inactive')recorder.stop();document.querySelector('#stop').disabled=true;document.querySelector('#record').disabled=false;};
-makeStory();
+$("generate").addEventListener("click",generate);
+$("play").addEventListener("click",()=>{running=!running;document.querySelectorAll(".avatar").forEach(el=>el.classList.toggle("paused",!running));$("play").textContent=running?"Jeda":"Putar";$("status").textContent=running?"Animasi berjalan.":"Animasi dijeda.";});
+$("download").addEventListener("click",()=>{if(!storyData.title)generate();const blob=new Blob([JSON.stringify(storyData,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="cerita-blocky-2.2.json";a.click();URL.revokeObjectURL(url);});
+generate();
+})();
 </script>
 </body></html>
