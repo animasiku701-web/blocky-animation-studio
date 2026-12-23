@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blocky Animation Studio 4.0</title>
+<title>Blocky Animation Studio 4.1</title>
 <style>
 :root{--bg:#101827;--panel:#1c2a40;--ink:#f6f8ff;--muted:#a9b8ce;--accent:#60d6ff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0d1728,#172b43);color:var(--ink);font:15px system-ui,Arial,sans-serif}
@@ -39,7 +39,7 @@ button{background:#2376b9;border:0;font-weight:700;cursor:pointer}button.seconda
 </style>
 </head>
 <body>
-<header><h1>🧱 Blocky Animation Studio 4.0</h1><p>Studio animasi blocky • Dialog otomatis • Cerita 4 adegan</p></header>
+<header><h1>🧱 Blocky Animation Studio 4.1</h1><p>Studio animasi blocky • Dialog otomatis • Cerita 4 adegan</p></header>
 <main>
 <section class="panel">
 <h2>🎬 Atur cerita</h2>
@@ -52,7 +52,7 @@ button{background:#2376b9;border:0;font-weight:700;cursor:pointer}button.seconda
 <label>Suara dialog<select id="voice"><option value="on">Aktifkan suara</option><option value="off">Teks saja</option></select></label>
 </div>
 <div class="actions"><button id="make">✨ Buat cerita otomatis</button><button class="green" id="play">▶ Putar otomatis</button><button class="secondary" id="prev">◀ Adegan sebelumnya</button><button class="secondary" id="next">Adegan berikutnya ▶</button></div>
-<p class="hint">Catatan: suara memakai fitur pembaca suara di browser HP. Jika tidak terdengar, pilih “Teks saja” atau periksa volume media.</p>
+<p class="hint">Suara tiap tokoh dibedakan lewat pilihan voice browser dan intonasi. Ketersediaan suara berbeda tergantung HP/browser; jika hanya ada satu voice, pitch dan kecepatan tetap dibedakan.</p>
 </section>
 <section class="panel">
 <h2>🌈 Pratinjau animasi</h2>
@@ -88,7 +88,36 @@ function makeScenes(){
 }
 function drawCast(){ $('cast').innerHTML=cast.map(p=>`<div class="person ${motion}" title="${p.name}" style="--skin:${p.skin};--hair:${p.hair};--shirt:${p.shirt};--pants:${p.pants}"><div class="hair"></div><div class="head"><i class="eye l"></i><i class="eye r"></i><i class="smile"></i></div><div class="body"></div><div class="arm l"></div><div class="arm r"></div><div class="leg l"></div><div class="leg r"></div></div>`).join('');}
 function render(){if(!scenes.length)return;let s=scenes[idx];$('stage').className='stage '+$('place').value;$('speech').textContent=s.dialog;$('sceneName').textContent=`Adegan ${idx+1} dari ${scenes.length}: ${s.title}`;$('motionName').textContent='Gerakan: '+({wave:'melambaikan tangan',walk:'berjalan',jump:'melompat',dance:'menari'}[motion]);drawCast();}
-function say(){if($('voice').value==='off'||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(scenes[idx].dialog.replaceAll(':',' berkata '));u.lang='id-ID';u.rate=.92;window.speechSynthesis.speak(u);}
+function say(){
+ if($('voice').value==='off'||!('speechSynthesis'in window))return;
+ window.speechSynthesis.cancel();
+ const line=scenes[idx].dialog;
+ const parts=line.split(/(?=[A-Za-zÀ-ÿ0-9 ]+:\s)/).map(x=>x.trim()).filter(Boolean);
+ const voices=window.speechSynthesis.getVoices();
+ const idVoices=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('id'));
+ const allVoices=idVoices.length?idVoices:voices;
+ const characterNames=cast.map(p=>p.name);
+ let delay=0;
+ parts.forEach((part,i)=>{
+   const cut=part.indexOf(':');
+   const speaker=cut>0?part.slice(0,cut).trim():'Narator';
+   const words=cut>0?part.slice(cut+1).trim():part;
+   const personIndex=Math.max(0,characterNames.findIndex(n=>n.toLowerCase()===speaker.toLowerCase()));
+   const u=new SpeechSynthesisUtterance((speaker==='Narator'?'':speaker+' berkata, ')+words);
+   u.lang='id-ID';
+   // Suara dan karakter intonasi dibedakan untuk setiap tokoh.
+   if(allVoices.length)u.voice=allVoices[personIndex%allVoices.length];
+   const styles=[
+     {pitch:1.18,rate:1.02},
+     {pitch:0.88,rate:0.91},
+     {pitch:1.38,rate:1.08},
+     {pitch:0.98,rate:0.98}
+   ];
+   const style=styles[personIndex%styles.length];
+   u.pitch=style.pitch;u.rate=style.rate;u.volume=1;
+   window.speechSynthesis.speak(u);
+ });
+}
 function go(n){idx=(idx+n+scenes.length)%scenes.length;motion=scenes[idx].motion;render();say();}
 function stop(){if(timer){clearInterval(timer);timer=null;}$('play').textContent='▶ Putar otomatis';}
 $('make').onclick=()=>{stop();makeCast();makeScenes();say();};
@@ -96,7 +125,7 @@ $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('play').onclick=()=>{if(timer){stop();return;}if(!scenes.length){makeCast();makeScenes();}say();$('play').textContent='⏸ Jeda';timer=setInterval(()=>go(1),Math.max(7000,(+$('duration').value*1000)/4));};
 ['wave','dance','jump','walk'].forEach(m=>$(m).onclick=()=>{motion=m;render();});
 $('speak').onclick=say;
-$('download').onclick=()=>{let data={version:'4.0',theme:$('theme').value,duration_seconds:+$('duration').value,characters:cast,scenes};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='naskah-blocky-4.0.json';a.click();URL.revokeObjectURL(a.href);};
+$('download').onclick=()=>{let data={version:'4.1',theme:$('theme').value,duration_seconds:+$('duration').value,characters:cast,scenes};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='naskah-blocky-4.0.json';a.click();URL.revokeObjectURL(a.href);};
 makeCast();makeScenes();
 </script>
 </body></html>
