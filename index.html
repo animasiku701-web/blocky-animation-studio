@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blocky Animation Studio 5.0</title>
+<title>Blocky Animation Studio 6.0</title>
 <style>
 :root{--bg:#101827;--panel:#1c2a40;--ink:#f6f8ff;--muted:#a9b8ce;--accent:#60d6ff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0d1728,#172b43);color:var(--ink);font:15px system-ui,Arial,sans-serif}
@@ -24,7 +24,7 @@ button{background:#2376b9;border:0;font-weight:700;cursor:pointer}button.seconda
 .head{width:58px;height:54px;background:var(--skin);border:3px solid #172033;border-radius:8px;position:absolute;top:0;left:15px}
 .hair{position:absolute;top:-3px;left:14px;width:60px;height:17px;background:var(--hair);border-radius:8px 8px 2px 2px;z-index:2}
 .eye{position:absolute;top:23px;width:5px;height:6px;background:#172033;border-radius:50%;z-index:3}.eye.l{left:28px}.eye.r{right:28px}
-.smile{position:absolute;left:25px;top:37px;width:12px;height:6px;border-bottom:2px solid #7b342d;border-radius:50%;z-index:3}
+.smile{position:absolute;left:23px;top:36px;width:14px;height:7px;border-bottom:3px solid #7b342d;border-radius:50%;z-index:3}.person.talking .smile{height:12px;background:#7b342d;border:2px solid #7b342d;border-radius:3px 3px 8px 8px;animation:lip .16s infinite alternate}@keyframes lip{to{height:5px}}
 .body{position:absolute;top:58px;left:12px;width:64px;height:62px;background:var(--shirt);border:3px solid #172033;border-radius:7px}
 .arm{position:absolute;top:62px;width:15px;height:56px;background:var(--skin);border:3px solid #172033;border-radius:5px;transform-origin:top}.arm.l{left:0;transform:rotate(12deg)}.arm.r{right:0;transform:rotate(-12deg)}
 .leg{position:absolute;top:117px;width:25px;height:48px;background:var(--pants);border:3px solid #172033;border-radius:4px}.leg.l{left:18px}.leg.r{right:18px}
@@ -39,7 +39,7 @@ button{background:#2376b9;border:0;font-weight:700;cursor:pointer}button.seconda
 </style>
 </head>
 <body>
-<header><h1>🧱 Blocky Animation Studio 5.0</h1><p>Studio animasi blocky • Dialog otomatis • Cerita 4 adegan</p></header>
+<header><h1>🧱 Blocky Animation Studio 6.0</h1><p>Studio animasi blocky • Dialog otomatis • Gerakan mulut • Cerita 4 adegan</p></header>
 <main>
 <section class="panel">
 <h2>🎬 Atur cerita</h2>
@@ -63,7 +63,7 @@ button{background:#2376b9;border:0;font-weight:700;cursor:pointer}button.seconda
 <section class="panel">
 <h2>📖 Naskah cerita</h2><div id="script" class="story"></div>
 <div class="actions"><button class="green" id="download">⬇ Simpan naskah JSON</button><button class="secondary" id="speak">🔊 Ulangi dialog</button><button id="exportVideo">🎥 Buat video WebM</button></div>
-<p class="hint">Versi 5.0 dapat membuat video animasi WebM dari empat adegan. Suara dialog tetap dapat diputar di pratinjau, tetapi belum masuk ke file video.</p>
+<p class="hint">Versi 6.0 menambahkan animasi mulut saat dialog dibacakan dan gerakan mulut pada video WebM. Audio dialog belum direkam ke dalam file video.</p>
 </section>
 </main>
 <script>
@@ -135,6 +135,8 @@ function say(){
    ];
    const style=styles[Math.max(0,personIndex)%styles.length];
    u.pitch=style.pitch;u.rate=style.rate;u.volume=1;
+   u.onstart=()=>{const el=[...document.querySelectorAll('.person')][Math.max(0,personIndex)];if(el)el.classList.add('talking');};
+   u.onend=()=>{const el=[...document.querySelectorAll('.person')][Math.max(0,personIndex)];if(el)el.classList.remove('talking');};
    window.speechSynthesis.speak(u);
  });
 }
@@ -146,7 +148,7 @@ $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('play').onclick=()=>{if(timer){stop();return;}if(!scenes.length){makeCast();makeScenes();}say();$('play').textContent='⏸ Jeda';timer=setInterval(()=>go(1),Math.max(7000,(+$('duration').value*1000)/4));};
 ['wave','dance','jump','walk'].forEach(m=>$(m).onclick=()=>{motion=m;render();});
 $('speak').onclick=say;
-$('download').onclick=()=>{let data={version:'5.0',theme:$('theme').value,duration_seconds:+$('duration').value,characters:cast,scenes};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='naskah-blocky-5.0.json';a.click();URL.revokeObjectURL(a.href);};
+$('download').onclick=()=>{let data={version:'6.0',theme:$('theme').value,duration_seconds:+$('duration').value,characters:cast,scenes};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='naskah-blocky-5.0.json';a.click();URL.revokeObjectURL(a.href);};
 
 async function exportVideo(){
  const btn=$('exportVideo');
@@ -203,6 +205,7 @@ async function exportVideo(){
      ctx.fillStyle=p.skin;ctx.fillRect(x-43,top+8,86,78);ctx.strokeRect(x-43,top+8,86,78);
      ctx.fillStyle=p.hair;ctx.fillRect(x-45,top-5,90,18);
      ctx.fillStyle='#172033';ctx.fillRect(x-23,top+42,9,12);ctx.fillRect(x+14,top+42,9,12);
+     ctx.fillStyle='#7b342d';ctx.fillRect(x-9,top+62,18,(Math.floor(progress*18+i)%2)?10:5);
      ctx.fillStyle=p.shirt;ctx.fillRect(x-52,top+92,104,105);ctx.strokeRect(x-52,top+92,104,105);
      ctx.fillStyle=p.skin;ctx.fillRect(x-78,top+100,25,86);ctx.fillRect(x+53,top+100,25,86);
      ctx.fillStyle=p.pants;ctx.fillRect(x-48,top+198,43,90);ctx.fillRect(x+5,top+198,43,90);
@@ -223,10 +226,10 @@ async function exportVideo(){
  recorder.stop();await finished;stream.getTracks().forEach(t=>t.stop());
  const blob=new Blob(chunks,{type:'video/webm'});
  const url=URL.createObjectURL(blob);const a=document.createElement('a');
- a.href=url;a.download='blocky-animation-5.0.webm';a.click();
+ a.href=url;a.download='blocky-animation-6.0.webm';a.click();
  setTimeout(()=>URL.revokeObjectURL(url),5000);
  btn.disabled=false;btn.textContent='🎥 Buat video WebM';
- alert('Video selesai dibuat. Cari file blocky-animation-5.0.webm di folder Download.');
+ alert('Video selesai dibuat. Cari file blocky-animation-6.0.webm di folder Download.');
 }
 $('exportVideo').onclick=exportVideo;
 
