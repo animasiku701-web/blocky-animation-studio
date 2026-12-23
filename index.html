@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blocky Animation Studio 4.2</title>
+<title>Blocky Animation Studio 5.0</title>
 <style>
 :root{--bg:#101827;--panel:#1c2a40;--ink:#f6f8ff;--muted:#a9b8ce;--accent:#60d6ff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0d1728,#172b43);color:var(--ink);font:15px system-ui,Arial,sans-serif}
@@ -39,7 +39,7 @@ button{background:#2376b9;border:0;font-weight:700;cursor:pointer}button.seconda
 </style>
 </head>
 <body>
-<header><h1>🧱 Blocky Animation Studio 4.2</h1><p>Studio animasi blocky • Dialog otomatis • Cerita 4 adegan</p></header>
+<header><h1>🧱 Blocky Animation Studio 5.0</h1><p>Studio animasi blocky • Dialog otomatis • Cerita 4 adegan</p></header>
 <main>
 <section class="panel">
 <h2>🎬 Atur cerita</h2>
@@ -62,8 +62,8 @@ button{background:#2376b9;border:0;font-weight:700;cursor:pointer}button.seconda
 </section>
 <section class="panel">
 <h2>📖 Naskah cerita</h2><div id="script" class="story"></div>
-<div class="actions"><button class="green" id="download">⬇ Simpan naskah JSON</button><button class="secondary" id="speak">🔊 Ulangi dialog</button></div>
-<p class="hint">Versi 4.2 memakai suara Text-to-Speech yang tersedia di HP dan dapat memilih suara berbeda untuk setiap tokoh. Belum menghasilkan file video MP4 secara langsung.</p>
+<div class="actions"><button class="green" id="download">⬇ Simpan naskah JSON</button><button class="secondary" id="speak">🔊 Ulangi dialog</button><button id="exportVideo">🎥 Buat video WebM</button></div>
+<p class="hint">Versi 5.0 dapat membuat video animasi WebM dari empat adegan. Suara dialog tetap dapat diputar di pratinjau, tetapi belum masuk ke file video.</p>
 </section>
 </main>
 <script>
@@ -146,7 +146,90 @@ $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('play').onclick=()=>{if(timer){stop();return;}if(!scenes.length){makeCast();makeScenes();}say();$('play').textContent='⏸ Jeda';timer=setInterval(()=>go(1),Math.max(7000,(+$('duration').value*1000)/4));};
 ['wave','dance','jump','walk'].forEach(m=>$(m).onclick=()=>{motion=m;render();});
 $('speak').onclick=say;
-$('download').onclick=()=>{let data={version:'4.2',theme:$('theme').value,duration_seconds:+$('duration').value,characters:cast,scenes};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='naskah-blocky-4.2.json';a.click();URL.revokeObjectURL(a.href);};
+$('download').onclick=()=>{let data={version:'5.0',theme:$('theme').value,duration_seconds:+$('duration').value,characters:cast,scenes};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='naskah-blocky-5.0.json';a.click();URL.revokeObjectURL(a.href);};
+
+async function exportVideo(){
+ const btn=$('exportVideo');
+ if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream){
+   alert('Browser HP ini belum mendukung ekspor video. Coba gunakan Chrome versi terbaru.');
+   return;
+ }
+ if(!scenes.length){makeCast();makeScenes();}
+ btn.disabled=true;btn.textContent='⏳ Membuat video...';
+ const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+ const ctx=canvas.getContext('2d');
+ const stream=canvas.captureStream(24);
+ let mime='video/webm;codecs=vp9';
+ if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+ let recorder;
+ try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});}
+ catch(e){recorder=new MediaRecorder(stream);}
+ const chunks=[];
+ recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+ const finished=new Promise(resolve=>recorder.onstop=()=>resolve());
+ function roundRect(x,y,w,h,r,color){
+   ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+ }
+ function wrap(text,maxWidth){
+   let words=text.split(/\s+/),lines=[],line='';
+   for(const word of words){let test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}
+   if(line)lines.push(line);return lines;
+ }
+ function drawFrame(sceneIndex,progress){
+   const s=scenes[sceneIndex],night=$('place').value==='night';
+   const sky=$('place').value==='forest'?'#8bc7df':$('place').value==='city'?'#a9d7ec':night?'#17234f':'#8bd3f5';
+   ctx.fillStyle=sky;ctx.fillRect(0,0,1280,720);
+   ctx.fillStyle=night?'#f4e8a1':'#ffe28a';ctx.beginPath();ctx.arc(1090,105,48,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=$('place').value==='city'?'#7d8996':$('place').value==='forest'?'#367b4d':'#63ad5b';ctx.fillRect(0,480,1280,240);
+   // scenery
+   if($('place').value==='forest'){
+     for(let x=80;x<1250;x+=180){ctx.fillStyle='#684a32';ctx.fillRect(x+40,330,24,160);ctx.fillStyle='#23734a';ctx.beginPath();ctx.arc(x+52,310,70,0,Math.PI*2);ctx.fill();}
+   }
+   if($('place').value==='city'){
+     for(let x=30;x<1250;x+=150){let h=120+(x%3)*35;ctx.fillStyle='#65788b';ctx.fillRect(x,480-h,110,h);ctx.fillStyle='#d9eaff';for(let yy=500-h;yy<460;yy+=38)for(let xx=x+18;xx<x+95;xx+=34)ctx.fillRect(xx,yy,13,18);}
+   }
+   // dialog bubble
+   roundRect(100,35,1080,150,24,'#ffffff');
+   ctx.strokeStyle='#1b2940';ctx.lineWidth=5;ctx.stroke();
+   ctx.fillStyle='#172033';ctx.font='bold 30px system-ui';ctx.textAlign='center';
+   const lines=wrap(s.dialog,1000);lines.slice(0,3).forEach((line,i)=>ctx.fillText(line,640,92+i*38));
+   // block characters
+   const gap=230, total=(cast.length-1)*gap, start=640-total/2;
+   cast.forEach((p,i)=>{
+     const x=start+i*gap, bounce=Math.sin(progress* Math.PI*2+i)*12;
+     const top=280+bounce;
+     ctx.fillStyle='#172033';ctx.lineWidth=5;
+     ctx.fillStyle=p.hair;ctx.fillRect(x-48,top-12,96,25);
+     ctx.fillStyle=p.skin;ctx.fillRect(x-43,top+8,86,78);ctx.strokeRect(x-43,top+8,86,78);
+     ctx.fillStyle=p.hair;ctx.fillRect(x-45,top-5,90,18);
+     ctx.fillStyle='#172033';ctx.fillRect(x-23,top+42,9,12);ctx.fillRect(x+14,top+42,9,12);
+     ctx.fillStyle=p.shirt;ctx.fillRect(x-52,top+92,104,105);ctx.strokeRect(x-52,top+92,104,105);
+     ctx.fillStyle=p.skin;ctx.fillRect(x-78,top+100,25,86);ctx.fillRect(x+53,top+100,25,86);
+     ctx.fillStyle=p.pants;ctx.fillRect(x-48,top+198,43,90);ctx.fillRect(x+5,top+198,43,90);
+     ctx.fillStyle='#172033';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText(p.name,x,top+325);
+   });
+   ctx.fillStyle='#ffffff';ctx.font='bold 26px system-ui';ctx.textAlign='left';ctx.fillText(`ADEGAN ${sceneIndex+1}/4 — ${s.title}`,45,675);
+ }
+ const totalSeconds=Math.max(20,+$('duration').value);
+ const perScene=totalSeconds/4;
+ recorder.start();
+ for(let si=0;si<scenes.length;si++){
+   const frames=Math.ceil(perScene*24);
+   for(let f=0;f<frames;f++){
+     drawFrame(si,f/frames);
+     await new Promise(r=>setTimeout(r,1000/24));
+   }
+ }
+ recorder.stop();await finished;stream.getTracks().forEach(t=>t.stop());
+ const blob=new Blob(chunks,{type:'video/webm'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download='blocky-animation-5.0.webm';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),5000);
+ btn.disabled=false;btn.textContent='🎥 Buat video WebM';
+ alert('Video selesai dibuat. Cari file blocky-animation-5.0.webm di folder Download.');
+}
+$('exportVideo').onclick=exportVideo;
+
 makeCast();makeScenes();if('speechSynthesis'in window){loadVoices();window.speechSynthesis.onvoiceschanged=loadVoices;} $('refreshVoices').onclick=loadVoices;
 </script>
 </body></html>
