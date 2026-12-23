@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blocky Animation Studio 7.0</title>
+<title>Blocky Animation Studio — Paket Lengkap</title>
 <style>
-:root{--bg:#101827;--panel:#1b2940;--ink:#f5f7fb;--accent:#65d6ff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#101827,#182d42);color:var(--ink);font:15px system-ui,Arial,sans-serif}
-header{padding:18px 16px;text-align:center}h1{font-size:clamp(22px,5vw,32px);margin:0 0 5px}header p{margin:0;color:#b8c9db}
-main{max-width:980px;margin:auto;padding:12px;display:grid;gap:14px}.panel{background:#1b2940;border:1px solid #344762;border-radius:16px;padding:14px;box-shadow:0 8px 24px #0003}
-h2{font-size:18px;margin:0 0 10px}.controls{display:flex;gap:8px;flex-wrap:wrap}button,select,input,textarea{font:inherit;border:0;border-radius:10px;padding:10px}button{background:#65d6ff;color:#102033;font-weight:750;cursor:pointer}button.secondary{background:#344762;color:white}button:active{transform:scale(.98)}
-input,select,textarea{background:#0f1b2b;color:white;border:1px solid #40536d;min-width:0}textarea{width:100%;min-height:70px;resize:vertical}
-.stage{height:340px;overflow:hidden;position:relative;border-radius:14px;background:linear-gradient(#8ed8ff 0 58%,#7ac66d 58% 100%);border:3px solid #40536d}
-.sun{position:absolute;right:8%;top:9%;width:52px;height:52px;border-radius:50%;background:#ffe37b;box-shadow:0 0 35px #ffe37b99}
-.cloud{position:absolute;top:22%;left:8%;font-size:38px;opacity:.8}.ground{position:absolute;bottom:0;height:35%;width:100%;background:repeating-linear-gradient(90deg,#69b85f 0 55px,#74c968 55px 110px)}
-.world{position:absolute;inset:0;transition:transform .75s cubic-bezier(.2,.7,.2,1);will-change:transform}
-.actor{position:absolute;bottom:23%;width:76px;height:132px;transform:translateX(-50%);transition:left .8s ease;filter:drop-shadow(3px 5px 2px #243a3a55)}
+:root{--bg:#101827;--panel:#1b2940;--line:#344762;--ink:#f4f7fb;--muted:#b9c9dc;--accent:#65d6ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#101827,#1a3047);color:var(--ink);font:15px system-ui,Arial,sans-serif}
+header{text-align:center;padding:20px 14px 12px}h1{font-size:clamp(22px,5vw,32px);margin:0 0 5px}header p{color:var(--muted);margin:0}
+main{max-width:1050px;margin:auto;padding:12px;display:grid;gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 24px #0003}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+label{display:grid;gap:5px;color:#dbe8f5;font-size:13px}input,select,textarea{width:100%;min-width:0;background:#0f1b2b;color:white;border:1px solid #40536d;border-radius:10px;padding:10px;font:inherit}
+textarea{min-height:70px;resize:vertical}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{border:0;border-radius:10px;padding:10px 13px;background:var(--accent);color:#102033;font-weight:750;font:inherit;cursor:pointer}button.secondary{background:#344762;color:white}button.danger{background:#773e4a;color:white}button:disabled{opacity:.5}
+.stage{height:350px;position:relative;overflow:hidden;border:3px solid #40536d;border-radius:14px;background:linear-gradient(#8ed8ff 0 58%,#7ac66d 58% 100%)}
+.world{position:absolute;inset:0;width:160%;transition:transform .65s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.sun{position:absolute;right:9%;top:8%;width:54px;height:54px;border-radius:50%;background:#ffe37b;box-shadow:0 0 35px #ffe37b99}
+.cloud{position:absolute;top:20%;left:12%;font-size:38px}.ground{position:absolute;bottom:0;height:35%;width:100%;background:repeating-linear-gradient(90deg,#69b85f 0 55px,#74c968 55px 110px)}
+.actor{position:absolute;bottom:23%;width:76px;height:132px;transform:translateX(-50%);filter:drop-shadow(3px 5px 2px #243a3a55)}
 .head{position:absolute;top:0;left:13px;width:50px;height:48px;background:var(--skin);border:3px solid #263449;border-radius:8px}
 .hair{position:absolute;top:-5px;left:10px;width:56px;height:18px;background:var(--hair);border:3px solid #263449;border-radius:8px 8px 2px 2px}
 .eye{position:absolute;top:18px;width:6px;height:7px;background:#172334;border-radius:50%}.eye.a{left:11px}.eye.b{right:11px}
@@ -24,42 +26,61 @@ input,select,textarea{background:#0f1b2b;color:white;border:1px solid #40536d;mi
 .arm{position:absolute;top:52px;width:13px;height:42px;background:var(--shirt);border:3px solid #263449;border-radius:5px;transform-origin:top}.arm.l{left:0}.arm.r{right:0}
 .leg{position:absolute;top:92px;width:22px;height:38px;background:var(--pants);border:3px solid #263449;border-radius:4px}.leg.l{left:13px}.leg.r{right:13px}
 .actor.talking .mouth{height:13px}.actor.walking .leg.l{animation:step .28s infinite alternate}.actor.walking .leg.r{animation:step .28s infinite alternate-reverse}.actor.dancing{animation:bob .45s infinite alternate}.actor.waving .arm.r{animation:wave .35s infinite alternate}
-@keyframes step{to{transform:rotate(24deg)}}@keyframes bob{to{transform:translate(-50%,-13px) rotate(5deg)}}@keyframes wave{to{transform:rotate(-125deg)}}
+@keyframes step{to{transform:rotate(24deg)}}@keyframes bob{to{translate:0 -10px;rotate:4deg}}@keyframes wave{to{transform:rotate(-125deg)}}
 .name{position:absolute;bottom:-27px;left:50%;transform:translateX(-50%);background:#14243a;color:white;padding:3px 8px;border-radius:7px;white-space:nowrap;font-size:12px;font-weight:700}
-.camera-tag{position:absolute;top:10px;left:10px;background:#12243bd9;padding:6px 9px;border-radius:8px;font-size:12px}
-.scene-info{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0;color:#d2e2f1}
-.dialog{font-size:17px;line-height:1.5;min-height:54px;background:#0f1b2b;border-radius:12px;padding:12px;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.small{font-size:12px;color:#b9c8d8}.status{color:#9be8b0;font-size:13px}
+.tag{position:absolute;top:10px;left:10px;background:#12243bd9;padding:6px 9px;border-radius:8px;font-size:12px;z-index:3}
+.dialog{font-size:16px;line-height:1.5;min-height:55px;background:#0f1b2b;border-radius:12px;padding:12px;margin:10px 0}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#d2e2f1;font-size:13px}
+.scene-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.scene-pill{background:#30435d;color:#eaf4ff;border-radius:9px;padding:7px 10px;font-size:12px}.scene-pill.active{background:#65d6ff;color:#102033;font-weight:800}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.status{font-size:13px;color:#9be8b0;margin-top:8px;min-height:18px}
+hr{border:0;border-top:1px solid #344762;margin:13px 0}
 @media(max-width:520px){.stage{height:290px}.actor{transform:translateX(-50%) scale(.85);transform-origin:bottom center}.controls button{flex:1}}
 </style>
 </head>
 <body>
-<header><h1>🧱 Blocky Animation Studio 7.0</h1><p>Kamera otomatis mengikuti karakter • cerita • dialog suara</p></header>
+<header><h1>🧱 Blocky Animation Studio</h1><p>Paket lengkap • cerita otomatis • karakter blocky • kamera mengikuti • dialog suara • ekspor video</p></header>
 <main>
 <section class="panel">
 <h2>🎬 Panggung animasi</h2>
-<div class="stage" id="stage"><div class="sun"></div><div class="cloud">☁️</div><div class="ground"></div><div class="camera-tag" id="cameraTag">Kamera: siap</div><div class="world" id="world"></div></div>
-<div class="scene-info"><span id="sceneLabel">Adegan 1 dari 4</span><span id="cameraLabel">Kamera otomatis aktif</span></div>
-<div class="dialog" id="dialog">Tekan “Buat cerita otomatis” untuk memulai.</div>
-<div class="controls"><button id="play">▶ Putar dialog</button><button class="secondary" id="next">Adegan berikutnya</button><button class="secondary" id="auto">▶ Putar semua adegan</button><button class="secondary" id="stop">■ Berhenti</button></div>
-<p class="small">Kamera akan bergeser mengikuti karakter yang sedang berbicara. Gerakan karakter dan mulut ditampilkan saat dialog diputar.</p>
+<div class="stage" id="stage"><div class="sun"></div><div class="cloud">☁️</div><div class="ground"></div><div class="tag" id="cameraTag">Kamera: siap</div><div class="world" id="world"></div></div>
+<div class="meta" style="margin-top:10px"><span id="sceneLabel">Adegan 1 dari 4</span><span id="cameraLabel">Kamera otomatis aktif</span></div>
+<div class="dialog" id="dialog">Buat cerita otomatis untuk memulai.</div>
+<div class="controls">
+<button id="playLine">▶ Putar dialog</button><button class="secondary" id="prev">← Adegan sebelumnya</button><button class="secondary" id="next">Adegan berikutnya →</button>
+<button class="secondary" id="playAll">▶ Putar semua</button><button class="danger" id="stop">■ Berhenti</button>
+</div>
+<div class="scene-list" id="sceneList"></div>
 </section>
 <section class="panel">
-<h2>✨ Buat cerita</h2>
+<h2>✨ Pembuat cerita otomatis</h2>
 <div class="grid">
 <label>Topik cerita<input id="topic" value="Petualangan persahabatan"></label>
-<label>Lokasi<select id="place"><option>Desa ceria</option><option>Hutan ajaib</option><option>Pantai indah</option><option>Kota blocky</option><option>Peternakan</option></select></label>
+<label>Lokasi<select id="place"><option>Desa ceria</option><option>Hutan ajaib</option><option>Pantai indah</option><option>Kota blocky</option><option>Peternakan</option><option>Gunung pelangi</option></select></label>
 <label>Jumlah karakter<select id="count"><option value="2">2 karakter</option><option value="3" selected>3 karakter</option><option value="4">4 karakter</option></select></label>
-<label>Kecepatan suara<select id="rate"><option value="0.9">Pelan</option><option value="1" selected>Normal</option><option value="1.1">Cepat</option></select></label>
+<label>Gaya cerita<select id="style"><option value="fun">Lucu dan ceria</option><option value="adventure">Petualangan</option><option value="lesson">Pesan kebaikan</option></select></label>
+<label>Kecepatan suara<select id="rate"><option value=".85">Pelan</option><option value="1" selected>Normal</option><option value="1.12">Cepat</option></select></label>
 </div>
-<div class="controls" style="margin-top:10px"><button id="generate">Buat cerita otomatis</button><button class="secondary" id="export">Ekspor video WebM</button></div>
-<p class="small">Catatan: ekspor video menghasilkan animasi WebM. Suara TTS diputar saat pratinjau dan belum dimasukkan ke file video.</p>
+<div class="controls"><button id="generate">Buat cerita otomatis</button><button class="secondary" id="reset">Kembali ke awal</button></div>
+<p class="small">Cerita otomatis membuat empat adegan dan dialog sesuai topik. Kamu bisa mengubah teks dialog di bagian editor di bawah.</p>
 <div class="status" id="status"></div>
 </section>
 <section class="panel">
-<h2>🎙️ Suara karakter</h2>
+<h2>📝 Editor dialog adegan</h2>
+<label>Pilih adegan<select id="editScene"></select></label>
+<div id="editor" style="display:grid;gap:8px;margin-top:9px"></div>
+<div class="controls"><button id="saveScene">Simpan perubahan dialog</button><button class="secondary" id="addLine">+ Tambah dialog</button></div>
+<p class="small">Gunakan editor ini untuk mengganti dialog dan memilih karakter yang berbicara.</p>
+</section>
+<section class="panel">
+<h2>🎙️ Pengaturan suara karakter</h2>
 <div id="voiceSettings" class="grid"></div>
-<p class="small">Pilihan suara bergantung pada suara yang tersedia di browser/Android. Suara TTS mungkin berbeda pada tiap perangkat.</p>
+<p class="small">Suara memakai Text-to-Speech bawaan browser/Android. Pilihan suara tergantung perangkat dan koneksi; kualitasnya tidak sama dengan rekaman suara manusia.</p>
+</section>
+<section class="panel">
+<h2>📦 Ekspor hasil</h2>
+<div class="controls"><button id="exportVideo">Ekspor video WebM</button><button class="secondary" id="exportStory">Unduh cerita JSON</button></div>
+<p class="small">Ekspor video menghasilkan file WebM tanpa audio dialog. Suara TTS diputar saat pratinjau. Untuk hasil dengan suara, rekam layar sambil menjalankan dialog atau gabungkan audio dan video di editor video.</p>
+<div class="status" id="exportStatus"></div>
 </section>
 </main>
 <script>
@@ -70,26 +91,42 @@ const palette=[
 {name:'Tono',skin:'#bd805b',hair:'#242b37',shirt:'#ffc44e',pants:'#397d66'},
 {name:'Mimi',skin:'#f2c6a2',hair:'#754a2b',shirt:'#72c8ee',pants:'#72533c'}
 ];
-let people=[], scenes=[], current=0, autoTimer=null, utterance=null, voices=[];
-function makePeople(n){people=palette.slice(0,n).map((p,i)=>({...p,voiceIndex:i%Math.max(1,voices.length)}));$('world').innerHTML='';people.forEach((p,i)=>{let a=document.createElement('div');a.className='actor';a.id='actor'+i;a.style.left=(25+i*24)+'%';a.style.setProperty('--skin',p.skin);a.style.setProperty('--hair',p.hair);a.style.setProperty('--shirt',p.shirt);a.style.setProperty('--pants',p.pants);a.innerHTML='<div class="head"><div class="hair"></div><i class="eye a"></i><i class="eye b"></i><div class="mouth"></div></div><div class="body"></div><div class="arm l"></div><div class="arm r"></div><div class="leg l"></div><div class="leg r"></div><div class="name">'+p.name+'</div>'; $('world').appendChild(a)});renderVoiceSettings()}
-function renderVoiceSettings(){let host=$('voiceSettings');host.innerHTML='';people.forEach((p,i)=>{let wrap=document.createElement('label');wrap.textContent=p.name+' — suara';let sel=document.createElement('select');sel.id='voice'+i;let opt=document.createElement('option');opt.value='-1';opt.textContent='Otomatis';sel.appendChild(opt);voices.forEach((v,j)=>{let o=document.createElement('option');o.value=j;o.textContent=v.name+' ('+v.lang+')';sel.appendChild(o)});sel.value=String(p.voiceIndex);wrap.appendChild(sel);host.appendChild(wrap)})}
-function makeScenes(){let topic=$('topic').value.trim()||'Petualangan persahabatan',place=$('place').value;let lines=[
-[[0,'Wah, hari ini kita menjelajah '+place+'!'],[1,'Asyik! Kita harus tetap bersama.']],
-[[2%people.length,'Lihat! Ada sesuatu yang menarik di sana.'],[0,'Ayo kita periksa bersama-sama!']],
-[[1,'Sepertinya kita perlu saling membantu.'],[2%people.length,'Tenang, kita pasti bisa menyelesaikannya.']],
-[[0,'Akhirnya berhasil!'],[1,'Hari ini kita belajar tentang persahabatan.'],[2%people.length,'Sampai jumpa di petualangan berikutnya!']]
-];scenes=lines.map((arr,i)=>({title:['Awal petualangan','Menemukan kejutan','Bekerja sama','Akhir bahagia'][i],lines:arr.map(([who,txt])=>({who:who%people.length,text:txt.replace('menjelajah '+place,'menjelajah '+place)}))}));current=0;showScene()}
-function cameraFollow(index){let actor=$('actor'+index);if(!actor)return;let stage=$('stage'), world=$('world');let center=actor.offsetLeft;let shift=stage.clientWidth/2-center;let max=stage.clientWidth-world.scrollWidth;let min=Math.min(0,max);shift=Math.max(min,Math.min(0,shift));world.style.transform='translateX('+shift+'px)';$('cameraTag').textContent='Kamera mengikuti: '+people[index].name;$('cameraLabel').textContent='Fokus kamera: '+people[index].name}
-function showScene(){if(!scenes.length)return;let s=scenes[current];$('sceneLabel').textContent='Adegan '+(current+1)+' dari '+scenes.length+' — '+s.title;showLine(0)}
-function showLine(i){let s=scenes[current];let line=s.lines[i];if(!line)return;people.forEach((p,j)=>$('actor'+j).className='actor');let actor=$('actor'+line.who);actor.classList.add('dancing');$('dialog').textContent=people[line.who].name+': “'+line.text+'”';cameraFollow(line.who);$('currentLine').value=i}
-function speak(){if(!scenes.length)return;let i=Number($('currentLine').value||0),line=scenes[current].lines[i];if(!line)return; if('speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(line.text);let sel=$('voice'+line.who);let v=sel?Number(sel.value):-1;if(v>=0&&voices[v])u.voice=voices[v];u.rate=Number($('rate').value);u.pitch=1+(line.who*.06);u.lang=(u.voice&&u.voice.lang)||'id-ID';utterance=u;let a=$('actor'+line.who);a.classList.remove('dancing');a.classList.add('talking');u.onend=()=>{a.classList.remove('talking');};u.onerror=()=>a.classList.remove('talking');speechSynthesis.speak(u)}else $('status').textContent='Browser ini belum mendukung suara otomatis.'}
-function playScene(){let s=scenes[current];if(!s)return;let idx=0;function step(){if(idx>=s.lines.length)return;showLine(idx);speak();idx++;if(idx<s.lines.length)autoTimer=setTimeout(step,3300)}step()}
-function nextScene(){if(!scenes.length)return;current=(current+1)%scenes.length;showScene()}
-function loadVoices(){voices=speechSynthesis?.getVoices?.()||[];renderVoiceSettings()}
-$('generate').onclick=()=>{makePeople(Number($('count').value));makeScenes();$('status').textContent='Cerita “'+$('topic').value+'” berhasil dibuat.'};
-$('play').onclick=speak;$('next').onclick=nextScene;$('auto').onclick=()=>{clearTimeout(autoTimer);let n=0;function run(){if(n>=scenes.length){$('status').textContent='Cerita selesai.';return}current=n;showScene();playScene();n++;autoTimer=setTimeout(run,scenes[n-1].lines.length*3400+500)}run()};
-$('stop').onclick=()=>{clearTimeout(autoTimer);if('speechSynthesis'in window)speechSynthesis.cancel();people.forEach((p,i)=>$('actor'+i)?.classList.remove('talking','walking','dancing','waving'));$('status').textContent='Pemutaran dihentikan.'};
-$('export').onclick=async()=>{let canvas=document.createElement('canvas');canvas.width=960;canvas.height=540;let ctx=canvas.getContext('2d');let stream=canvas.captureStream(24);let rec;try{rec=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(e){$('status').textContent='Browser tidak mendukung ekspor WebM.';return}let chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));let a=document.createElement('a');a.href=url;a.download='animasi-blocky-7.0.webm';a.click();URL.revokeObjectURL(url);$('status').textContent='Video WebM selesai dibuat.'};rec.start();let start=performance.now();$('status').textContent='Sedang merekam animasi...';function draw(t){let elapsed=t-start;let scene=Math.min(3,Math.floor(elapsed/3000));let active=scene%people.length;ctx.fillStyle='#8ed8ff';ctx.fillRect(0,0,960,540);ctx.fillStyle='#ffe37b';ctx.beginPath();ctx.arc(830,85,42,0,Math.PI*2);ctx.fill();ctx.fillStyle='#74c968';ctx.fillRect(0,330,960,210);ctx.fillStyle='#1b3853';ctx.font='bold 24px sans-serif';ctx.fillText('Blocky Animation Studio 7.0',28,42);people.forEach((p,i)=>{let x=170+i*190+Math.sin(elapsed/300+i)*18-(active===i?Math.sin(elapsed/500)*25:0),y=255+(active===i?Math.sin(elapsed/180)*8:0);ctx.fillStyle=p.pants;ctx.fillRect(x-22,y+70,20,55);ctx.fillRect(x+5,y+70,20,55);ctx.fillStyle=p.shirt;ctx.fillRect(x-33,y+15,66,60);ctx.fillStyle=p.skin;ctx.fillRect(x-28,y-40,56,52);ctx.fillStyle=p.hair;ctx.fillRect(x-31,y-45,62,17);ctx.fillStyle='#172334';ctx.fillRect(x-14,y-17,6,7);ctx.fillRect(x+9,y-17,6,7);ctx.fillStyle='#fff';ctx.font='bold 17px sans-serif';ctx.fillText(p.name,x-20,y+150)});ctx.fillStyle='#13243b';ctx.fillRect(25,455,910,60);ctx.fillStyle='white';ctx.font='20px sans-serif';ctx.fillText(scenes[scene]?.lines[0]?.text||'Petualangan persahabatan',45,492);if(elapsed<12000)requestAnimationFrame(draw);else rec.stop()}requestAnimationFrame(draw)};
-$('currentLine')||(()=>{let h=document.createElement('input');h.type='hidden';h.id='currentLine';h.value='0';document.body.appendChild(h)})();loadVoices();if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=loadVoices;makePeople(3);makeScenes();
+let people=[],scenes=[],current=0,lineIndex=0,autoTimer=null,voices=[];
+const fallbackVoices=[];
+function stop(){clearTimeout(autoTimer);autoTimer=null;if('speechSynthesis'in window)speechSynthesis.cancel();people.forEach((p,i)=>{let a=$('actor'+i);if(a)a.className='actor'})}
+function buildPeople(n){people=palette.slice(0,n).map((p,i)=>({...p,voiceIndex:-1}));$('world').innerHTML='';people.forEach((p,i)=>{let a=document.createElement('div');a.className='actor';a.id='actor'+i;a.style.left=(13+i*23)+'%';a.style.setProperty('--skin',p.skin);a.style.setProperty('--hair',p.hair);a.style.setProperty('--shirt',p.shirt);a.style.setProperty('--pants',p.pants);a.innerHTML='<div class="head"><div class="hair"></div><i class="eye a"></i><i class="eye b"></i><div class="mouth"></div></div><div class="body"></div><div class="arm l"></div><div class="arm r"></div><div class="leg l"></div><div class="leg r"></div><div class="name">'+p.name+'</div>';$('world').appendChild(a)});renderVoices()}
+function renderVoices(){let host=$('voiceSettings');host.innerHTML='';people.forEach((p,i)=>{let lab=document.createElement('label');lab.textContent=p.name+' — pilihan suara';let sel=document.createElement('select');sel.id='voice'+i;[['-1','Otomatis']].concat(voices.map((v,j)=>[String(j),v.name+' ('+v.lang+')'])).forEach(([val,label])=>{let o=document.createElement('option');o.value=val;o.textContent=label;sel.appendChild(o)});sel.value=String(p.voiceIndex);sel.onchange=()=>p.voiceIndex=Number(sel.value);lab.appendChild(sel);host.appendChild(lab)})}
+function createStory(){stop();let topic=$('topic').value.trim()||'Petualangan seru',place=$('place').value,style=$('style').value,n=Number($('count').value);buildPeople(n);let friend=people[1]?.name||people[0].name,third=people[2]?.name||people[0].name,first=people[0].name;
+let lines=style==='lesson'?[
+[[0,'Teman-teman, hari ini kita menjelajah '+place+'.'],[1,'Wah, apa yang akan kita temukan?']],
+[[2%n,'Ada masalah kecil di depan kita.'],[0,'Kita harus saling membantu.']],
+[[1,'Aku punya ide! Bagaimana kalau kita bekerja sama?'],[2%n,'Ide bagus. Ayo kita lakukan bersama!']],
+[[0,'Berhasil! Kerja sama membuat semuanya lebih mudah.'],[1,'Kita belajar untuk saling menolong.']]
+]:style==='adventure'?[
+[[0,'Ayo mulai '+topic+' di '+place+'!'],[1,'Aku siap berpetualang!']],
+[[2%n,'Tunggu! Ada petunjuk di dekat sana.'],[0,'Ayo kita ikuti petunjuk itu bersama.']],
+[[1,'Jalannya agak sulit, tapi jangan menyerah!'],[2%n,'Tenang, kita pasti bisa.']],
+[[0,'Kita berhasil menyelesaikan petualangan!'],[1,'Ini pengalaman yang seru sekali!']]
+]:[
+[[0,'Halo teman-teman! Kita bermain di '+place+'!'],[1,'Yeay! Pasti menyenangkan!']],
+[[2%n,'Eh, lihat itu! Ada kejutan lucu!'],[0,'Hahaha! Ayo kita lihat!']],
+[[1,'Waduh, aku hampir terpeleset!'],[2%n,'Hati-hati! Aku bantu ya!']],
+[[0,'Hari ini seru sekali!'],[1,'Besok kita bermain lagi, ya!']]
+];
+scenes=['Awal cerita','Kejutan','Bekerja sama','Akhir cerita'].map((title,i)=>({title,lines:lines[i].map(([who,text])=>({who:who%n,text}))}));current=0;lineIndex=0;renderScene();renderEditor();$('status').textContent='Cerita berhasil dibuat dengan '+n+' karakter.'}
+function renderScene(){if(!scenes.length)return;let s=scenes[current];$('sceneLabel').textContent='Adegan '+(current+1)+' dari '+scenes.length+' — '+s.title;$('sceneList').innerHTML='';scenes.forEach((sc,i)=>{let b=document.createElement('button');b.className='scene-pill'+(i===current?' active':'');b.textContent=(i+1)+'. '+sc.title;b.onclick=()=>{stop();current=i;lineIndex=0;renderScene()};$('sceneList').appendChild(b)});renderLine()}
+function renderLine(){let line=scenes[current]?.lines[lineIndex];if(!line)return;$('dialog').textContent=people[line.who].name+': “'+line.text+'”';people.forEach((p,i)=>{let a=$('actor'+i);if(a)a.className='actor'});let a=$('actor'+line.who);if(a)a.classList.add('dancing');cameraFollow(line.who)}
+function cameraFollow(index){let stage=$('stage'),actor=$('actor'+index),world=$('world');if(!actor)return;let target=actor.offsetLeft+actor.offsetWidth/2;let desired=stage.clientWidth/2-target;let min=stage.clientWidth-world.scrollWidth;let shift=Math.max(min,Math.min(0,desired));world.style.transform='translateX('+shift+'px)';$('cameraTag').textContent='Kamera mengikuti '+people[index].name;$('cameraLabel').textContent='Fokus: '+people[index].name}
+function renderEditor(){let sel=$('editScene');sel.innerHTML='';scenes.forEach((s,i)=>{let o=document.createElement('option');o.value=i;o.textContent='Adegan '+(i+1)+' — '+s.title;sel.appendChild(o)});loadEditor()}
+function loadEditor(){let idx=Number($('editScene').value||0),host=$('editor');host.innerHTML='';(scenes[idx]?.lines||[]).forEach((line,i)=>{let row=document.createElement('div');row.className='grid';let who=document.createElement('select');people.forEach((p,j)=>{let o=document.createElement('option');o.value=j;o.textContent=p.name;who.appendChild(o)});who.value=line.who;who.dataset.line=i;who.className='who';let txt=document.createElement('textarea');txt.value=line.text;txt.dataset.line=i;txt.className='lineText';row.appendChild(who);row.appendChild(txt);host.appendChild(row)})}
+function saveEditor(){let idx=Number($('editScene').value||0);[...$('editor').querySelectorAll('.lineText')].forEach(t=>{let i=Number(t.dataset.line);scenes[idx].lines[i].text=t.value});[...$('editor').querySelectorAll('.who')].forEach(s=>{let i=Number(s.dataset.line);scenes[idx].lines[i].who=Number(s.value)});if(idx===current)renderLine();$('status').textContent='Dialog adegan disimpan.'}
+function speakCurrent(){let line=scenes[current]?.lines[lineIndex];if(!line)return;stop();renderLine();if(!('speechSynthesis'in window)){$('status').textContent='Browser ini tidak mendukung suara otomatis.';return}let u=new SpeechSynthesisUtterance(line.text),p=people[line.who],sel=$('voice'+line.who),v=sel?Number(sel.value):-1;if(v>=0&&voices[v])u.voice=voices[v];u.rate=Number($('rate').value);u.pitch=1+line.who*.05;u.lang=(u.voice&&u.voice.lang)||'id-ID';let a=$('actor'+line.who);a.classList.remove('dancing');a.classList.add('talking');u.onend=()=>a.classList.remove('talking');u.onerror=()=>a.classList.remove('talking');speechSynthesis.speak(u)}
+function playAll(){stop();let si=0,li=0;function step(){if(si>=scenes.length){$('status').textContent='Semua adegan selesai diputar.';return}current=si;lineIndex=li;renderScene();let line=scenes[si].lines[li];let duration=Math.max(2300,Math.min(6500,line.text.length*75));speakCurrent();li++;if(li>=scenes[si].lines.length){si++;li=0}autoTimer=setTimeout(step,duration)}step()}
+function download(name,blob){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function exportJSON(){let data={title:$('topic').value,place:$('place').value,characters:people.map(p=>p.name),scenes};download('cerita-blocky-studio.json',new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));$('exportStatus').textContent='File cerita JSON berhasil disiapkan.'}
+function exportWebM(){if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){$('exportStatus').textContent='Browser tidak mendukung ekspor WebM. Coba Chrome versi terbaru.';return}let c=document.createElement('canvas');c.width=960;c.height=540;let x=c.getContext('2d'),stream=c.captureStream(24),rec;try{rec=new MediaRecorder(stream,{mimeType:'video/webm'})}catch(e){$('exportStatus').textContent='Format WebM tidak didukung browser ini.';return}let chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{download('blocky-animation-studio.webm',new Blob(chunks,{type:'video/webm'}));$('exportStatus').textContent='Video WebM selesai dibuat.'};let start=performance.now();rec.start();$('exportStatus').textContent='Sedang membuat video...';function frame(now){let elapsed=now-start,flat=0;let total=scenes.reduce((a,s)=>a+s.lines.length,0);let duration=total*2.8;let progress=Math.min(total-1,Math.floor(elapsed/2800));let scIndex=0,ln=progress;while(scIndex<scenes.length&&ln>=scenes[scIndex].lines.length){ln-=scenes[scIndex].lines.length;scIndex++}let currentLine=scenes[scIndex]?.lines[ln];x.fillStyle='#8ed8ff';x.fillRect(0,0,960,540);x.fillStyle='#ffe37b';x.beginPath();x.arc(830,85,42,0,Math.PI*2);x.fill();x.fillStyle='#74c968';x.fillRect(0,330,960,210);x.fillStyle='#1b3853';x.font='bold 25px sans-serif';x.fillText('Blocky Animation Studio',28,42);people.forEach((p,i)=>{let px=140+i*190+Math.sin(elapsed/400+i)*10,py=260+(currentLine?.who===i?Math.sin(elapsed/120)*6:0);x.fillStyle=p.pants;x.fillRect(px-22,py+70,20,55);x.fillRect(px+5,py+70,20,55);x.fillStyle=p.shirt;x.fillRect(px-33,py+15,66,60);x.fillStyle=p.skin;x.fillRect(px-28,py-40,56,52);x.fillStyle=p.hair;x.fillRect(px-31,py-45,62,17);x.fillStyle='#172334';x.fillRect(px-14,py-17,6,7);x.fillRect(px+9,py-17,6,7);if(currentLine?.who===i){x.fillStyle='#8d3b3b';x.fillRect(px-4,py+1,10,Math.sin(elapsed/60)*5+7)}x.fillStyle='white';x.font='bold 17px sans-serif';x.fillText(p.name,px-20,py+150)});x.fillStyle='#13243b';x.fillRect(25,455,910,60);x.fillStyle='white';x.font='20px sans-serif';x.fillText(currentLine?people[currentLine.who].name+': '+currentLine.text:'Cerita selesai',45,492);if(elapsed<duration*1000)requestAnimationFrame(frame);else rec.stop()}requestAnimationFrame(frame)}
+$('generate').onclick=createStory;$('playLine').onclick=speakCurrent;$('prev').onclick=()=>{stop();current=(current-1+scenes.length)%scenes.length;lineIndex=0;renderScene()};$('next').onclick=()=>{stop();current=(current+1)%scenes.length;lineIndex=0;renderScene()};$('playAll').onclick=playAll;$('stop').onclick=()=>{stop();$('status').textContent='Pemutaran dihentikan.'};$('editScene').onchange=loadEditor;$('saveScene').onclick=saveEditor;$('addLine').onclick=()=>{let idx=Number($('editScene').value||0);scenes[idx].lines.push({who:0,text:'Tulis dialog baru di sini.'});loadEditor()};$('reset').onclick=()=>{stop();current=0;lineIndex=0;renderScene()};$('exportStory').onclick=exportJSON;$('exportVideo').onclick=exportWebM;
+function loadVoices(){voices=speechSynthesis?.getVoices?.()||[];renderVoices()}if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+createStory();
 </script>
 </body></html>
